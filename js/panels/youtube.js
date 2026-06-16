@@ -51,14 +51,14 @@ const PanelYouTube = (() => {
       <!-- Per-video views bar chart — main chart -->
       <div class="card" style="margin-bottom:16px">
         <div class="card-hd">
-          <div class="card-title">Views per video — top 25</div>
+          <div class="card-title">Views per video — all videos</div>
           <div class="card-desc">Sorted by views · Click any bar to open video detail</div>
         </div>
         <div class="legend">
           <div class="leg-item"><span class="leg-dot" style="background:var(--green)"></span>Shorts (&lt;90s)</div>
           <div class="leg-item"><span class="leg-dot" style="background:var(--yt)"></span>Long-form</div>
         </div>
-        <div class="chart-wrap" style="height:${Math.min(_allVids.length, 25) * 34 + 60}px">
+        <div class="chart-wrap" style="height:${_allVids.length * 34 + 60}px">
           <canvas id="yt-per-video"></canvas>
         </div>
         <div class="chart-click-hint">Click any bar to see full video details, metrics, and performance vs average</div>
@@ -121,7 +121,7 @@ const PanelYouTube = (() => {
 
   /* ── Per-video horizontal bar chart ── */
   function _drawPerVideoChart(vids) {
-    const sorted = [...vids].sort((a, b) => (+b.Views || 0) - (+a.Views || 0)).slice(0, 25);
+    const sorted = [...vids].sort((a, b) => (+b.Views || 0) - (+a.Views || 0));
     _chartVids   = sorted;
 
     const labels = sorted.map(v => {
@@ -350,7 +350,7 @@ const PanelYouTube = (() => {
           ${sh('Subscribers','Subs')}
         </tr></thead>
         <tbody>
-          ${sorted.slice(0, 25).map((v, i) => {
+          ${sorted.map((v, i) => {
             const views  = +v.Views || 0;
             const ctr    = +v['Impressions click-through rate (%)'] || 0;
             const watch  = +v['Watch time (hours)'] || 0;
