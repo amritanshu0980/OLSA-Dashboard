@@ -145,15 +145,16 @@ const PanelYouTube = (() => {
 
   /* ── Rebuild sorted list and refresh chart + table for current page ── */
   function _rebuildSorted() {
+    // dir: -1 = descending (highest first), dir: 1 = ascending
+    // For descending: we want b - a (largest b first)
+    // So: result = dir * (va - vb)  →  -1*(va-vb) = vb-va ✓ descending
     _sortedVids = [..._allVids].sort((a, b) => {
       const va = +a[_sort.col] || 0;
       const vb = +b[_sort.col] || 0;
-      return _sort.dir * (vb - va);
+      return _sort.dir * (va - vb);
     });
-    // Clamp page in case data changed
     const totalPages = Math.ceil(_sortedVids.length / PAGE_SIZE);
     if (_chartPage >= totalPages) _chartPage = Math.max(0, totalPages - 1);
-
     _refreshPage();
   }
 
@@ -234,6 +235,9 @@ const PanelYouTube = (() => {
 
   /* ── Per-video horizontal bar chart (current page) ── */
   function _drawPerVideoChart(pageVids, startIdx) {
+    // Use the global max across ALL sorted videos so scale is consistent across pages
+    const globalMax = Math.max(..._sortedVids.map(v => +v.Views || 0), 1);
+
     const labels = pageVids.map(v => {
       const t = String(v['Video title'] || '');
       return t.length > 42 ? t.slice(0, 42) + '…' : t;
@@ -288,7 +292,8 @@ const PanelYouTube = (() => {
           },
         },
         scales: {
-          x: { ...Charts.DEFAULTS.scales.x },
+          // Lock x-axis max to global max — prevents rescaling between pages
+          x: { ...Charts.DEFAULTS.scales.x, min: 0, max: globalMax, },
           y: { ...Charts.DEFAULTS.scales.y, ticks: { color: '#64748b', font: { size: 10 } } },
         },
         onClick(event, elements) {

@@ -18,7 +18,8 @@ const PanelOverview = (() => {
     const ytV    = Utils.sum(ytD.map(r => +r.Views || 0));
     const liFol  = Utils.sum(lifD.map(r => Math.max(0, +r['Organic followers'] || 0)));
     const twFol  = Utils.sum(twD.map(r => +r['New follows'] || 0));
-    const ytSubs = Utils.sum((Store.get('yt')?.videos || []).map(v => +v.Subscribers || 0));
+    const ytSubs = Store.get('yt')?.totals?.Subscribers
+                ?? Utils.sum((Store.get('yt')?.videos || []).map(v => +v.Subscribers || 0));
 
     el.innerHTML = `
       <div class="section-hd">
