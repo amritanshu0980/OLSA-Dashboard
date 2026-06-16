@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical AI — Content Analytics</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Libraries (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/upload.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/slidepanel.css" />
+</head>
+<body>
+
+  <!-- ── UPLOAD SCREEN ── -->
+  <section id="upload-screen">
+    <div class="upload-hero">
+      <div class="hero-badge">Medical AI Analytics</div>
+      <h1>Drop your export files.<br/>Get your dashboard.</h1>
+      <p>Upload any combination of platform exports — the dashboard adapts automatically. All processing happens in your browser.</p>
+    </div>
+
+    <div class="upload-grid">
+
+      <div class="upload-card" id="card-tw"
+           ondragover="Upload.onDrag(event,'card-tw')"
+           ondragleave="Upload.offDrag('card-tw')"
+           ondrop="Upload.onDrop(event,'tw')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="Upload.handleFile(this,'tw')" />
+        <div class="uc-platform-icon tw-icon">𝕏</div>
+        <div class="uc-platform-name tw-color">Twitter / X</div>
+        <div class="uc-desc">Twitter_Impressions.csv</div>
+        <div class="uc-hint">Drag & drop or click to browse</div>
+        <div class="uc-file-name" id="fn-tw"></div>
+      </div>
+
+      <div class="upload-card" id="card-li"
+           ondragover="Upload.onDrag(event,'card-li')"
+           ondragleave="Upload.offDrag('card-li')"
+           ondrop="Upload.onDrop(event,'li_content')">
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="Upload.handleFile(this,'li_content')" />
+        <div class="uc-platform-icon li-icon">in</div>
+        <div class="uc-platform-name li-color">LinkedIn Content</div>
+        <div class="uc-desc">Linkedin_Content_Analytics.xls</div>
+        <div class="uc-hint">Drag & drop or click to browse</div>
+        <div class="uc-file-name" id="fn-li"></div>
+      </div>
+
+      <div class="upload-card" id="card-lif"
+           ondragover="Upload.onDrag(event,'card-lif')"
+           ondragleave="Upload.offDrag('card-lif')"
+           ondrop="Upload.onDrop(event,'li_followers')">
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="Upload.handleFile(this,'li_followers')" />
+        <div class="uc-platform-icon">👥</div>
+        <div class="uc-platform-name li-color">LinkedIn Followers</div>
+        <div class="uc-desc">Linkedin_Follower_Analytics.xls</div>
+        <div class="uc-hint">Drag & drop or click to browse</div>
+        <div class="uc-file-name" id="fn-lif"></div>
+      </div>
+
+      <div class="upload-card" id="card-yt"
+           ondragover="Upload.onDrag(event,'card-yt')"
+           ondragleave="Upload.offDrag('card-yt')"
+           ondrop="Upload.onDrop(event,'yt')">
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="Upload.handleFile(this,'yt')" />
+        <div class="uc-platform-icon yt-icon">▶</div>
+        <div class="uc-platform-name yt-color">YouTube</div>
+        <div class="uc-desc">Youtube_Content_Chart.xlsx</div>
+        <div class="uc-hint">Drag & drop or click to browse</div>
+        <div class="uc-file-name" id="fn-yt"></div>
+      </div>
+
+    </div>
+
+    <div class="upload-actions">
+      <button class="btn-primary" id="go-btn" onclick="Upload.launch()" disabled>
+        Generate Dashboard →
+      </button>
+      <button class="btn-ghost" onclick="Upload.loadDemo()">Load pre-built data</button>
+    </div>
+    <p class="upload-note">Files never leave your browser. No server, no storage.</p>
+  </section>
+
+
+  <!-- ── DASHBOARD ── -->
+  <div id="dashboard" style="display:none;">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-logo">MedAI Analytics</div>
+
+      <nav class="tab-nav" id="tab-nav">
+        <button class="tab-btn active" data-panel="overview"  onclick="App.switchTab(this)">
+          <span class="tab-dot" style="background:var(--accent)"></span>Overview
+        </button>
+        <button class="tab-btn" data-panel="twitter" onclick="App.switchTab(this)">
+          <span class="tab-dot" style="background:var(--tw)"></span>Twitter / X
+        </button>
+        <button class="tab-btn" data-panel="linkedin" onclick="App.switchTab(this)">
+          <span class="tab-dot" style="background:var(--li)"></span>LinkedIn
+        </button>
+        <button class="tab-btn" data-panel="youtube" onclick="App.switchTab(this)">
+          <span class="tab-dot" style="background:var(--yt)"></span>YouTube
+        </button>
+        <button class="tab-btn" data-panel="combined" onclick="App.switchTab(this)">
+          <span class="tab-dot" style="background:var(--combined)"></span>Combined
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="topbar-action" onclick="Upload.showUploadScreen()">↑ Update files</button>
+      </div>
+    </header>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <span class="filter-label">Period</span>
+      <div class="preset-group">
+        <button class="preset-pill" onclick="Filters.setPreset(7, this)">7d</button>
+        <button class="preset-pill" onclick="Filters.setPreset(30, this)">30d</button>
+        <button class="preset-pill active" onclick="Filters.setPreset(90, this)">90d</button>
+        <button class="preset-pill" onclick="Filters.setPreset(9999, this)">All</button>
+      </div>
+      <span class="filter-sep">|</span>
+      <input type="date" class="date-input" id="d-from" />
+      <span class="filter-sep">→</span>
+      <input type="date" class="date-input" id="d-to" />
+      <button class="apply-btn" onclick="Filters.applyCustom()">Apply</button>
+      <span class="range-info" id="range-info"></span>
+    </div>
+
+    <!-- Panels -->
+    <main class="panels-wrap">
+      <div id="panel-overview"  class="panel active"></div>
+      <div id="panel-twitter"   class="panel"></div>
+      <div id="panel-linkedin"  class="panel"></div>
+      <div id="panel-youtube"   class="panel"></div>
+      <div id="panel-combined"  class="panel"></div>
+    </main>
+
+  </div>
+
+  <!-- Progress bar -->
+  <div id="progress-bar"></div>
+
+  <!-- Data (generated from your export files — auto-loads dashboard on startup) -->
+  <script src="data/data.js"></script>
+  <!-- Bundled JS -->
+  <script src="js/bundle.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Raw export files (keep out of git — data.js is the committed version)
+*.xls
+*.xlsx
+*.csv
+
+# Node (not needed but just in case)
+node_modules/

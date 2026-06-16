@@ -1,0 +1,166 @@
+/* ════════════════════════════════════════
+   base.css  —  Design tokens + resets
+   ════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── Tokens ── */
+:root {
+  /* Backgrounds */
+  --bg:       #0b0d11;
+  --s1:       #13161d;
+  --s2:       #1a1e28;
+  --s3:       #22273a;
+
+  /* Borders */
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.12);
+
+  /* Text */
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --dim:      #8896b0;
+
+  /* Platform colours */
+  --tw:       #1d9bf0;
+  --li:       #0a66c2;
+  --yt:       #ff4444;
+  --combined: #a78bfa;
+
+  /* Semantic */
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --red:      #ef4444;
+  --accent:   #6366f1;
+
+  /* Typography */
+  --font:  'Inter', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+
+  /* Shape */
+  --r:    8px;
+  --rl:   14px;
+  --rxl:  20px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur:  0.25s;
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button { cursor: pointer; font-family: var(--font); }
+
+input, select {
+  font-family: var(--font);
+  background: var(--s2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+}
+
+/* ── Progress bar ── */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+  z-index: 9999;
+  transition: width 0.3s var(--ease);
+  pointer-events: none;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 3px;
+}
+
+/* ── Utility animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Shared buttons ── */
+.btn-primary {
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--r);
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s var(--ease);
+  box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(99,102,241,0.45);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  padding: 12px 24px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  transition: all 0.2s var(--ease);
+}
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* ── Platform colour helpers ── */
+.tw-color   { color: var(--tw); }
+.li-color   { color: var(--li); }
+.yt-color   { color: var(--yt); }
+.cb-color   { color: var(--combined); }
+.green-color{ color: var(--green); }
+.amber-color{ color: var(--amber); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  :root { font-size: 13px; }
+}
