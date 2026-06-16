@@ -166,13 +166,26 @@ const Upload = (() => {
     }));
 
     let videos = [];
+    let totals = null;
     if (tblSheet) {
-      const tblWs = wb.Sheets[tblSheet];
-      videos = XLSX.utils.sheet_to_json(tblWs, { raw: false })
-        .filter(r => r.Content && r.Content !== 'Total');
+      const tblWs  = wb.Sheets[tblSheet];
+      const allRows= XLSX.utils.sheet_to_json(tblWs, { raw: false });
+      // Extract the Total row for accurate channel-level KPIs
+      const totalRow = allRows.find(r => r.Content === 'Total');
+      if (totalRow) {
+        totals = {
+          'Views':                              +totalRow.Views || 0,
+          'Watch time (hours)':                 +totalRow['Watch time (hours)'] || 0,
+          'Subscribers':                        +totalRow.Subscribers || 0,
+          'Impressions':                        +totalRow.Impressions || 0,
+          'Impressions click-through rate (%)': +totalRow['Impressions click-through rate (%)'] || 0,
+        };
+      }
+      // Exclude the Total row from per-video list
+      videos = allRows.filter(r => r.Content && r.Content !== 'Total');
     }
 
-    Store.set('yt', { daily, videos });
+    Store.set('yt', { daily, videos, totals });
     _markDone('yt', filename);
   }
 
@@ -281,6 +294,7 @@ const Upload = (() => {
     });
     Store.set('li_followers', withDates(src.li_followers, 'Date'));
     Store.set('yt', {
+      totals: src.yt.totals || null,
       daily:  withDates(src.yt.daily, 'Date'),
       videos: src.yt.videos || [],
     });

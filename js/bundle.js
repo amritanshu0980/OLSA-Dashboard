@@ -384,13 +384,26 @@ const Upload = (() => {
     }));
 
     let videos = [];
+    let totals = null;
     if (tblSheet) {
-      const tblWs = wb.Sheets[tblSheet];
-      videos = XLSX.utils.sheet_to_json(tblWs, { raw: false })
-        .filter(r => r.Content && r.Content !== 'Total');
+      const tblWs  = wb.Sheets[tblSheet];
+      const allRows= XLSX.utils.sheet_to_json(tblWs, { raw: false });
+      // Extract the Total row for accurate channel-level KPIs
+      const totalRow = allRows.find(r => r.Content === 'Total');
+      if (totalRow) {
+        totals = {
+          'Views':                              +totalRow.Views || 0,
+          'Watch time (hours)':                 +totalRow['Watch time (hours)'] || 0,
+          'Subscribers':                        +totalRow.Subscribers || 0,
+          'Impressions':                        +totalRow.Impressions || 0,
+          'Impressions click-through rate (%)': +totalRow['Impressions click-through rate (%)'] || 0,
+        };
+      }
+      // Exclude the Total row from per-video list
+      videos = allRows.filter(r => r.Content && r.Content !== 'Total');
     }
 
-    Store.set('yt', { daily, videos });
+    Store.set('yt', { daily, videos, totals });
     _markDone('yt', filename);
   }
 
@@ -499,6 +512,7 @@ const Upload = (() => {
     });
     Store.set('li_followers', withDates(src.li_followers, 'Date'));
     Store.set('yt', {
+      totals: src.yt.totals || null,
       daily:  withDates(src.yt.daily, 'Date'),
       videos: src.yt.videos || [],
     });
@@ -1946,7 +1960,6 @@ const PanelYouTube = (() => {
   /* ── Main render ── */
   function render() {
     const el  = Utils.el('panel-youtube');
-    _allVids  = Filters.ytVideos();
     const ytD = Filters.ytDaily();
 
     if (!Store.get('yt')) {
@@ -1954,17 +1967,27 @@ const PanelYouTube = (() => {
       return;
     }
 
-    // Reset to first page whenever the panel re-renders (filter change etc.)
+    // All raw videos from store
+    const rawVids = Filters.ytVideos();
+
+    // For chart + table: only videos with actual views recorded
+    // (35 videos in the export have NaN/0 views — YouTube showed them
+    //  in suggestions but no one clicked. They have no performance data to show.)
+    _allVids = rawVids.filter(v => (+v.Views || 0) > 0);
+
+    // Reset to first page whenever the panel re-renders
     _chartPage = 0;
 
-    const totV    = Utils.sum(ytD.map(r => +r.Views || 0));
-    const totW    = Utils.sum(_allVids.map(v => +v['Watch time (hours)'] || 0));
-    const totImp  = Utils.sum(_allVids.map(v => +v.Impressions || 0));
-    const totSubs = Utils.sum(_allVids.map(v => +v.Subscribers || 0));
-    const avgCTR  = Utils.avg(
-      _allVids.filter(v => (+v['Impressions click-through rate (%)'] || 0) > 0)
-              .map(v => +v['Impressions click-through rate (%)'] || 0)
-    );
+    // Use the accurate aggregate totals row from the file (not summing individual videos,
+    // which misses subscribers/views on impression-only rows with no click-throughs)
+    const ytTotals = Store.get('yt')?.totals || {};
+    const totV    = ytTotals.Views    || Utils.sum(ytD.map(r => +r.Views || 0));
+    const totW    = ytTotals['Watch time (hours)'] || Utils.sum(_allVids.map(v => +v['Watch time (hours)'] || 0));
+    const totImp  = ytTotals.Impressions || Utils.sum(_allVids.map(v => +v.Impressions || 0));
+    const totSubs = ytTotals.Subscribers || Utils.sum(_allVids.map(v => +v.Subscribers || 0));
+    const avgCTR  = ytTotals['Impressions click-through rate (%)'] ||
+                    Utils.avg(_allVids.filter(v => (+v['Impressions click-through rate (%)'] || 0) > 0)
+                                     .map(v => +v['Impressions click-through rate (%)'] || 0));
     const shorts = _allVids.filter(v => (+v.Duration || 0) > 0 && (+v.Duration || 0) < 90);
     const longs  = _allVids.filter(v => (+v.Duration || 0) >= 90);
     const totalPages = Math.ceil(_allVids.length / PAGE_SIZE);
@@ -1972,7 +1995,7 @@ const PanelYouTube = (() => {
     el.innerHTML = `
       <div class="section-hd">
         <div class="section-title">YouTube</div>
-        <div class="section-desc">Per-video performance · Click any bar or table row for full video details</div>
+        <div class="section-desc">Per-video performance · ${_allVids.length} videos with recorded views · Click any bar or row for full details</div>
       </div>
 
       <div class="kpi-grid">
@@ -2065,9 +2088,11 @@ const PanelYouTube = (() => {
 
   /* ── Rebuild sorted list and refresh chart + table for current page ── */
   function _rebuildSorted() {
-    _sortedVids = [..._allVids].sort((a, b) =>
-      _sort.dir * ((+b[_sort.col] || 0) - (+a[_sort.col] || 0))
-    );
+    _sortedVids = [..._allVids].sort((a, b) => {
+      const va = +a[_sort.col] || 0;
+      const vb = +b[_sort.col] || 0;
+      return _sort.dir * (vb - va);
+    });
     // Clamp page in case data changed
     const totalPages = Math.ceil(_sortedVids.length / PAGE_SIZE);
     if (_chartPage >= totalPages) _chartPage = Math.max(0, totalPages - 1);
